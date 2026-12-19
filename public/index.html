@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ASKBOT</title>
-<meta name="description" content="A friendly assistant that chats, looks at pictures, listens, speaks, draws and makes PDFs.">
+<meta name="description" content="A friendly assistant that chats, studies pictures, files and links, listens, speaks, draws, writes letters and makes PDFs.">
 <meta name="theme-color" content="#2a55f5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -47,6 +47,27 @@
     --user-ink: #ffffff;
     --ok: #46c98a;
     --warn: #f08a55;
+  }
+}
+/* Christmas theme */
+html[data-theme="xmas"] {
+  --bg: #fff4ef;
+  --line: #efcfc6;
+  --accent: #c8102e;
+  --accent-ink: #ffffff;
+  --user-bg: #0b6b3a;
+  --user-ink: #ffffff;
+  --ok: #0b6b3a;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="xmas"] {
+    --bg: #0e1a14;
+    --surface: #15241c;
+    --line: #28402f;
+    --ink-soft: #a5bdae;
+    --accent: #ff6b7f;
+    --accent-ink: #1a0509;
+    --user-bg: #0b6b3a;
   }
 }
 
@@ -93,11 +114,16 @@ button { font: inherit; }
 .ghost[hidden] { display: none; }
 .ghost svg { width: 16px; height: 16px; flex: none; }
 
+.ribbon { display: none; text-align: center; font-size: 13px; font-weight: 600; color: var(--accent-ink); background: var(--accent); border-radius: 0 0 10px 10px; padding: 4px 10px; }
+html[data-theme="xmas"] .ribbon { display: block; }
+
 #thread { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-block: 16px; overscroll-behavior: contain; }
 .msg { display: flex; flex-direction: column; gap: 4px; max-width: 90%; min-width: 0; }
 .msg .who { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
 .msg .body { padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.msg .body a { color: inherit; text-decoration: underline; }
 .msg.bot .body { background: var(--surface); border: 1px solid var(--line); border-top-left-radius: 4px; }
+.msg.bot .body a { color: var(--accent); }
 .msg.user { align-self: flex-end; align-items: flex-end; }
 .msg.user .body { background: var(--user-bg); color: var(--user-ink); border-top-right-radius: 4px; }
 .msg.err .body { border-color: var(--warn); color: var(--warn); }
@@ -106,6 +132,7 @@ button { font: inherit; }
 .msg .pic img { max-height: 220px; }
 .msg .gen img { max-height: 420px; }
 .msg .cap { font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+.msg .docline { font-size: 13px; opacity: .85; margin-bottom: 6px; }
 .thinking { color: var(--ink-soft); font-family: var(--font-mono); font-size: 13px; }
 .thinking i { font-style: normal; animation: blink 1.2s infinite both; }
 .thinking i:nth-child(2) { animation-delay: .2s; }
@@ -127,11 +154,12 @@ button { font: inherit; }
 .chip { font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; text-align: left; }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
 
-.composer { border-top: 1px solid var(--line); padding-top: 10px; padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; }
+.composer { border-top: 1px solid var(--line); padding-top: 10px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; }
+.pendings { display: flex; flex-direction: column; gap: 6px; }
 .pending { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; width: fit-content; max-width: 100%; }
 .pending[hidden] { display: none; }
 .pending img { height: 48px; width: auto; border-radius: 6px; display: block; }
-.pending span { font-size: 13px; color: var(--ink-soft); }
+.pending span { font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
 .row { display: flex; align-items: flex-end; gap: 8px; }
 .iconbtn {
   flex: none; width: 44px; height: 44px; display: grid; place-items: center;
@@ -143,12 +171,29 @@ button { font: inherit; }
 .iconbtn svg { width: 20px; height: 20px; }
 textarea { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; resize: none; max-height: 140px; line-height: 1.4; }
 textarea::placeholder { color: var(--ink-soft); }
-textarea:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+textarea:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .send { flex: none; font-weight: 600; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 12px; height: 44px; padding: 0 18px; cursor: pointer; }
 .send.stop { background: var(--ink); color: var(--bg); }
 .send:disabled { opacity: .45; cursor: not-allowed; }
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.bar label { margin: 0; }
+select, .field { font: inherit; font-size: 13px; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; max-width: 100%; }
+select#model { max-width: 220px; }
+.foot { text-align: center; font-size: 11px; color: var(--ink-soft); letter-spacing: .03em; }
+
+dialog { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 18px; width: min(92vw, 460px); max-height: 88dvh; overflow-y: auto; }
+dialog::backdrop { background: rgba(10, 14, 22, .55); }
+dialog h2 { font-family: var(--font-display); font-size: 20px; margin: 0 0 10px; }
+dialog p { margin: 0 0 10px; }
+dialog .small { font-size: 13px; color: var(--ink-soft); }
+dialog form { display: flex; flex-direction: column; gap: 10px; }
+dialog label { font-size: 13px; color: var(--ink-soft); display: flex; flex-direction: column; gap: 4px; }
+dialog .field, dialog select, dialog textarea { width: 100%; color: var(--ink); font-size: 15px; }
+dialog textarea { min-height: 90px; border-radius: 8px; padding: 8px 10px; }
+dialog .btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+dialog ul { margin: 0 0 10px; padding-left: 20px; }
+
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 
 #printArea { display: none; }
 @media print {
@@ -186,34 +231,46 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg>
         Chat PDF
       </button>
+      <button class="ghost" id="aboutBtn" type="button">About</button>
+      <button class="ghost" id="xmasBtn" type="button" aria-pressed="false" aria-label="Christmas theme" title="Christmas theme">&#127876; Christmas</button>
       <button class="ghost" id="install" type="button" hidden>Install</button>
       <button class="ghost" id="clear" type="button">New chat</button>
     </div>
   </header>
+  <div class="ribbon" id="ribbon">Merry Christmas! &#127877; Happy holidays from ASKBOT</div>
 
   <main id="thread" aria-live="polite"></main>
 
   <div class="chips" id="chips">
     <button class="chip" type="button">Explain how vaccines work</button>
-    <button class="chip" type="button">Give me a 3-day workout plan</button>
-    <button class="chip" type="button">Help me write a polite follow-up email</button>
+    <button class="chip" type="button">Make a PDF of 10 tips to study well</button>
     <button class="chip" type="button">Quiz me on world capitals</button>
+    <button class="chip" type="button">Who is your owner?</button>
   </div>
 
   <div class="composer">
-    <div class="pending" id="pending" hidden>
-      <img id="pendingImg" alt="Attached picture">
-      <span>Picture attached</span>
-      <button class="tbtn" id="pendingX" type="button">Remove</button>
+    <div class="pendings">
+      <div class="pending" id="pending" hidden>
+        <img id="pendingImg" alt="Attached picture">
+        <span>Picture attached</span>
+        <button class="tbtn" id="pendingX" type="button">Remove</button>
+      </div>
+      <div class="pending" id="pendingDoc" hidden>
+        <span id="pendingDocText"></span>
+        <button class="tbtn" id="pendingDocX" type="button">Remove</button>
+      </div>
     </div>
     <form class="row" id="form" autocomplete="off">
       <button class="iconbtn" id="attach" type="button" aria-label="Attach a picture" title="Attach a picture">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
       </button>
+      <button class="iconbtn" id="attachDoc" type="button" aria-label="Attach a document (PDF, Word, text)" title="Attach a document (PDF, Word, text)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>
+      </button>
       <button class="iconbtn" id="mic" type="button" aria-label="Speak your message" title="Speak your message">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
       </button>
-      <textarea id="input" rows="1" placeholder="Ask ASKBOT anything" aria-label="Your message"></textarea>
+      <textarea id="input" rows="1" placeholder="Ask or paste a link" aria-label="Your message"></textarea>
       <button class="send" id="send" type="submit">Send</button>
     </form>
     <div class="bar">
@@ -221,7 +278,13 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
         Make image
       </button>
+      <button class="ghost" id="letterBtn" type="button" title="Write a letter">Letter</button>
+      <button class="ghost" id="webBtn" type="button" aria-pressed="false" title="Let ASKBOT search the web for current facts" hidden>Web search: off</button>
       <button class="ghost" id="voiceMode" type="button" aria-pressed="false" title="Talk and listen hands-free">Voice chat: off</button>
+    </div>
+    <div class="bar">
+      <label for="model" class="status" style="margin:0">Model</label>
+      <select id="model" aria-label="AI model"></select>
       <label for="lang" class="status" style="margin:0">Voice language</label>
       <select id="lang" aria-label="Voice language">
         <option value="en-IN">English (India)</option>
@@ -230,27 +293,83 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
         <option value="en-GB">English (UK)</option>
       </select>
     </div>
+    <div class="foot">Vinious &middot; a M.A.N.S TECH Project</div>
     <input type="file" id="file" accept="image/*" hidden>
+    <input type="file" id="docFile" accept=".pdf,.txt,.md,.csv,.json,.html,.htm,.docx,application/pdf,text/plain" hidden>
   </div>
 </div>
+
+<dialog id="aboutDlg">
+  <h2>About ASKBOT</h2>
+  <div id="aboutBody"></div>
+  <p class="small">Your messages are sent to Google's Gemini AI to get answers. Do not share passwords or private details.</p>
+  <div class="btns"><button class="ghost" type="button" id="aboutClose">Close</button></div>
+</dialog>
+
+<dialog id="letterDlg">
+  <h2>Write a letter</h2>
+  <form id="letterForm" method="dialog">
+    <label>Type of letter
+      <select id="lType">
+        <option>Leave application</option>
+        <option>Job application</option>
+        <option>Complaint letter</option>
+        <option>Request letter</option>
+        <option>Thank you letter</option>
+        <option>Apology letter</option>
+        <option>Invitation letter</option>
+        <option>Resignation letter</option>
+        <option>Letter to a friend or family</option>
+        <option>Other</option>
+      </select>
+    </label>
+    <label>Write to (person or office)
+      <input class="field" id="lTo" type="text" placeholder="The Principal, ABC School">
+    </label>
+    <label>Your name
+      <input class="field" id="lFrom" type="text" placeholder="Your name">
+    </label>
+    <label>What should it say?
+      <textarea id="lDetails" placeholder="Example: I was sick with fever, I need leave from 3 to 5 January"></textarea>
+    </label>
+    <label>Language
+      <select id="lLang">
+        <option>English</option>
+        <option>Hindi</option>
+        <option>Hinglish</option>
+      </select>
+    </label>
+    <div class="btns">
+      <button class="ghost" type="button" id="letterCancel">Cancel</button>
+      <button class="send" type="submit" id="letterGo">Write letter</button>
+    </div>
+  </form>
+</dialog>
+
+<canvas id="snow" aria-hidden="true" hidden></canvas>
 <div id="printArea" aria-hidden="true"></div>
 
 <script>
 (function () {
-  var GREETING = "Hi, I'm ASKBOT. Ask me anything, attach a picture for me to look at, tap the microphone to talk, or tap Make image to draw something.";
+  var GREETING = "Hi, I'm ASKBOT. Ask me anything. I can look at pictures, study documents (PDF, Word, text) and web links, write letters, make PDFs, listen and talk. Tap Make image to draw something.";
   var STORE = "askbot-chat-v2";
   var PREFS = "askbot-prefs-v1";
+  var MAX_DOC = 40000;
 
   var $ = function (id) { return document.getElementById(id); };
   var thread = $("thread"), form = $("form"), input = $("input"), sendBtn = $("send"), chips = $("chips");
   var dot = $("dot"), statusText = $("statusText"), clearBtn = $("clear"), installBtn = $("install");
-  var attachBtn = $("attach"), micBtn = $("mic"), fileInput = $("file"), pending = $("pending"), pendingImg = $("pendingImg");
+  var attachBtn = $("attach"), attachDocBtn = $("attachDoc"), micBtn = $("mic"), fileInput = $("file"), docInput = $("docFile");
+  var pending = $("pending"), pendingImg = $("pendingImg"), pendingDocBox = $("pendingDoc"), pendingDocText = $("pendingDocText");
   var makeImgBtn = $("makeImg"), voiceBtn = $("voiceMode"), langSel = $("lang"), chatPdfBtn = $("chatPdf");
+  var modelSel = $("model"), webBtn = $("webBtn"), xmasBtn = $("xmasBtn"), letterBtn = $("letterBtn"), aboutBtn = $("aboutBtn");
 
-  var turns = [];            // {role, content, image?, generated?}
+  var turns = [];            // {role, content, image?, doc?, generated?}
   var pendingImage = null;   // data URL of the picture waiting to be sent
+  var pendingFile = null;    // {name, text} of the document waiting to be sent
   var ctl = null, busy = false;
-  var voiceMode = false, imagesOn = false;
+  var voiceMode = false, imagesOn = false, webOn = false, webAvailable = false;
+  var owner = null;
 
   var ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
   var ICON_PDF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
@@ -263,7 +382,10 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
   function save() {
     try {
       var slim = turns.slice(-40).map(function (t) {
-        return { role: t.role, content: t.image ? t.content + " [picture attached]" : t.content };
+        var c = t.content;
+        if (t.image) c += " [picture attached]";
+        if (t.doc) c += " [attached: " + t.doc.name + "]";
+        return { role: t.role, content: c };
       });
       localStorage.setItem(STORE, JSON.stringify(slim));
     } catch (e) {}
@@ -304,6 +426,27 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
     return b;
   }
 
+  // Shows text and turns web addresses into tappable links.
+  var URL_RE = /https?:\/\/[^\s<>"]+/g;
+  function setRich(el, value) {
+    el.textContent = "";
+    var last = 0, m;
+    URL_RE.lastIndex = 0;
+    while ((m = URL_RE.exec(value)) !== null) {
+      var url = m[0].replace(/[.,;:!?)\]]+$/, "");
+      if (m.index > last) el.appendChild(document.createTextNode(value.slice(last, m.index)));
+      var a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = url;
+      el.appendChild(a);
+      last = m.index + url.length;
+      URL_RE.lastIndex = last;
+    }
+    if (last < value.length) el.appendChild(document.createTextNode(value.slice(last)));
+  }
+
   function addMsg(role, textValue, opts) {
     opts = opts || {};
     var wrap = document.createElement("div");
@@ -322,9 +465,15 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
       pic.appendChild(im);
       body.appendChild(pic);
     }
+    if (opts.docName) {
+      var dl = document.createElement("div");
+      dl.className = "docline";
+      dl.textContent = "\uD83D\uDCC4 " + opts.docName;
+      body.appendChild(dl);
+    }
     var t = document.createElement("div");
     t.className = "t";
-    t.textContent = textValue;
+    setRich(t, textValue);
     body.appendChild(t);
     wrap.appendChild(who);
     wrap.appendChild(body);
@@ -344,7 +493,10 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
     } else {
       row.appendChild(btn("Listen", ICON_SPEAK, function () { speak(turn ? turn.content : m.t.textContent); }));
     }
-    row.appendChild(btn("PDF", ICON_PDF, function () { printTurns(index > 0 ? [turns[index - 1], turns[index]] : [turns[index]], "ASKBOT answer"); }));
+    row.appendChild(btn("PDF", ICON_PDF, function () {
+      if (turn && turn.role === "assistant" && !turn.generated) printTurns([turn], titleOf(turn.content));
+      else printTurns(index > 0 ? [turns[index - 1], turns[index]] : [turns[index]], "ASKBOT answer");
+    }));
     m.wrap.appendChild(row);
   }
 
@@ -360,7 +512,7 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
     thread.textContent = "";
     addMsg("bot", GREETING);
     turns.forEach(function (t, i) {
-      var m = addMsg(t.role === "user" ? "user" : "bot", t.content, { image: t.image });
+      var m = addMsg(t.role === "user" ? "user" : "bot", t.content, { image: t.image, docName: t.doc && t.doc.name });
       if (t.generated) {
         var g = document.createElement("div");
         g.className = "gen";
@@ -381,6 +533,7 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
     stopListening();
     turns = [];
     clearPending();
+    clearPendingDoc();
     save();
     render();
     setBusy(false);
@@ -425,48 +578,227 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
     var f = fileInput.files && fileInput.files[0];
     if (!f) return;
     fileToDataUrl(f).then(setPending).catch(function (e) {
-      var m = addMsg("bot", e.message || "Could not read that picture.", { err: true });
-      void m;
+      addMsg("bot", e.message || "Could not read that picture.", { err: true });
     });
   });
   $("pendingX").addEventListener("click", clearPending);
 
+  // ---------- document attach (PDF, Word, text) ----------
+  var libs = {};
+  function loadScript(src) {
+    if (libs[src]) return libs[src];
+    libs[src] = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = function () { delete libs[src]; reject(new Error("Could not load the file reader. Check your internet and try again.")); };
+      document.head.appendChild(s);
+    });
+    return libs[src];
+  }
+  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  var PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var MAMMOTH = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js";
+
+  function readPdf(buf) {
+    return loadScript(PDFJS).then(function () {
+      var lib = window.pdfjsLib;
+      if (!lib) throw new Error("Could not load the PDF reader. Check your internet and try again.");
+      lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+      return lib.getDocument({ data: buf }).promise;
+    }).then(function (pdf) {
+      var out = "", total = Math.min(pdf.numPages, 60), chain = Promise.resolve();
+      for (var n = 1; n <= total; n++) {
+        (function (page) {
+          chain = chain.then(function () {
+            if (out.length > MAX_DOC) return;
+            return pdf.getPage(page).then(function (p) { return p.getTextContent(); }).then(function (tc) {
+              out += "\n--- page " + page + " ---\n" + tc.items.map(function (it) { return it.str; }).join(" ");
+            });
+          });
+        })(n);
+      }
+      return chain.then(function () { return out; });
+    });
+  }
+  function readDocx(buf) {
+    return loadScript(MAMMOTH).then(function () {
+      if (!window.mammoth) throw new Error("Could not load the Word reader. Check your internet and try again.");
+      return window.mammoth.extractRawText({ arrayBuffer: buf });
+    }).then(function (r) { return r.value || ""; });
+  }
+  function htmlToPlain(html) {
+    var d = new DOMParser().parseFromString(html, "text/html");
+    d.querySelectorAll("script,style,noscript").forEach(function (n) { n.remove(); });
+    return d.body ? d.body.textContent : "";
+  }
+
+  function extractFile(file) {
+    var name = file.name || "file";
+    var ext = (name.split(".").pop() || "").toLowerCase();
+    if (file.size > 15 * 1024 * 1024) return Promise.reject(new Error("That file is bigger than 15 MB. Try a smaller one."));
+    if (ext === "pdf" || file.type === "application/pdf") return file.arrayBuffer().then(readPdf);
+    if (ext === "docx") return file.arrayBuffer().then(readDocx);
+    if (ext === "doc") return Promise.reject(new Error("Old .doc files are not supported. Save it as .docx or PDF and try again."));
+    if (["txt", "md", "csv", "json", "html", "htm"].indexOf(ext) >= 0 || /^text\//.test(file.type)) {
+      return file.text().then(function (t) { return ext === "html" || ext === "htm" ? htmlToPlain(t) : t; });
+    }
+    return Promise.reject(new Error("I can read PDF, Word (.docx) and text files. For a photo, use the picture button."));
+  }
+
+  function setPendingDoc(name, textValue) {
+    var clean = textValue.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    var cut = clean.length > MAX_DOC;
+    pendingFile = { name: name, text: clean.slice(0, MAX_DOC) + (cut ? "\n[The rest of the file was cut because it is long.]" : "") };
+    pendingDocText.textContent = "\uD83D\uDCC4 " + name + " (" + Math.min(clean.length, MAX_DOC).toLocaleString() + " characters" + (cut ? ", cut short" : "") + ")";
+    pendingDocBox.hidden = false;
+  }
+  function clearPendingDoc() {
+    pendingFile = null;
+    pendingDocBox.hidden = true;
+    pendingDocText.textContent = "";
+    docInput.value = "";
+  }
+  attachDocBtn.addEventListener("click", function () { docInput.click(); });
+  docInput.addEventListener("change", function () {
+    var f = docInput.files && docInput.files[0];
+    if (!f) return;
+    setStatus("busy", "Reading file");
+    extractFile(f).then(function (t) {
+      if (!t || t.replace(/\s/g, "").length < 20) {
+        throw new Error("I could not find readable text in that file. If it is a scanned PDF, take photos of the pages and attach those with the picture button.");
+      }
+      setPendingDoc(f.name, t);
+      input.focus();
+    }).catch(function (e) {
+      addMsg("bot", e.message || "I could not read that file.", { err: true });
+    }).then(function () { if (!busy) setStatus("", "Ready"); });
+  });
+  $("pendingDocX").addEventListener("click", clearPendingDoc);
+
+  // ---------- links ----------
+  function findLinks(value) {
+    var found = value.match(/https?:\/\/[^\s<>"]+/g) || [];
+    var out = [];
+    found.forEach(function (u) {
+      u = u.replace(/[.,;:!?)\]]+$/, "");
+      if (out.indexOf(u) < 0) out.push(u);
+    });
+    return out.slice(0, 2);
+  }
+  function readLink(url, signal) {
+    return fetch("/api/link", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: signal,
+      body: JSON.stringify({ url: url })
+    }).then(function (res) {
+      if (!res.ok) return res.text().then(function (t) { throw new Error(t || "I could not open that link."); });
+      return res.json();
+    });
+  }
+  async function readLinks(urls, signal) {
+    var parts = [], names = [];
+    for (var i = 0; i < urls.length; i++) {
+      try {
+        var r = await readLink(urls[i], signal);
+        names.push(r.title || urls[i]);
+        parts.push("Web page: " + (r.title || "(no title)") + "\nAddress: " + r.url + "\n\n" + r.text + (r.truncated ? "\n[The rest of the page was cut because it is long.]" : ""));
+      } catch (e) {
+        if (e && e.name === "AbortError") throw e;
+        parts.push("Web page: " + urls[i] + "\n[Could not be opened: " + ((e && e.message) || "unknown reason") + "]");
+      }
+    }
+    var host = "";
+    try { host = new URL(urls[0]).hostname; } catch (e) {}
+    return { name: "Link: " + (host || "web page"), text: parts.join("\n\n=====\n\n").slice(0, MAX_DOC) };
+  }
+
   // ---------- talking to the server ----------
   function apiMessages() {
     var list = turns.slice(-20);
-    var last = -1;
-    list.forEach(function (t, i) { if (t.role === "user" && t.image) last = i; });
+    var lastImg = -1, lastDoc = -1;
+    list.forEach(function (t, i) {
+      if (t.role === "user" && t.image) lastImg = i;
+      if (t.role === "user" && t.doc) lastDoc = i;
+    });
     return list.map(function (t, i) {
       var m = { role: t.role, content: t.content };
-      if (i === last) m.image = t.image;
+      if (i === lastImg) m.image = t.image;
       else if (t.role === "user" && t.image) m.content += " (a picture was attached here)";
+      if (t.doc) m.doc = t.doc;
       return m;
     });
   }
 
-  async function ask(textValue) {
+  function titleOf(textValue) {
+    var first = (textValue || "").split("\n").filter(function (l) { return l.trim(); })[0] || "ASKBOT";
+    return first.replace(/[#*]/g, "").trim().slice(0, 60);
+  }
+
+  // Typing "make a pdf of ..." makes a PDF. "make a pdf of this chat" saves the chat.
+  function parsePdfCommand(value) {
+    var s = value.trim();
+    var m = s.match(/^(?:please\s+|can you\s+|could you\s+)?(?:make|create|generate|prepare|give me|save)\s+(?:me\s+)?(?:a\s+|an\s+|the\s+)?pdf\s*(?:of|about|on|for|with)?\s*(.*)$/i);
+    if (!m) return null;
+    var rest = m[1].trim().replace(/[.!?]+$/, "");
+    if (/^(?:this|the|our|whole|full|entire)\s+(?:chat|conversation)$/i.test(rest) || /^(?:chat|conversation)$/i.test(rest)) return { kind: "chat" };
+    if (/^(?:this|that|it|the above|above|your (?:last )?answer|the last answer|last answer|previous answer|the previous answer)$/i.test(rest)) return { kind: "last" };
+    if (!rest) return { kind: "last" };
+    return { kind: "make", topic: rest };
+  }
+
+  async function ask(textValue, opts) {
+    opts = opts || {};
     if (busy) return;
     var img = pendingImage;
-    if (!textValue.trim() && !img) return;
-    if (!textValue.trim()) textValue = "Please describe this picture.";
+    var file = pendingFile;
+    if (!textValue.trim() && !img && !file) return;
+    if (!textValue.trim()) textValue = file ? "Please read this file and give me a short summary." : "Please describe this picture.";
+
+    var cmd = (!img && !file && !opts.mode) ? parsePdfCommand(textValue) : null;
+    if (cmd && cmd.kind !== "make") {
+      chips.hidden = true;
+      var shown = addMsg("user", textValue);
+      void shown;
+      if (cmd.kind === "chat") {
+        if (!turns.length) addMsg("bot", "There is nothing to save yet. Chat first, then ask again.");
+        else { addMsg("bot", "Opening your chat as a PDF. On the print screen, choose Save as PDF as the printer."); printTurns(turns, "ASKBOT chat"); }
+      } else {
+        var lastBot = null;
+        for (var k = turns.length - 1; k >= 0; k--) { if (turns[k].role === "assistant" && !turns[k].generated) { lastBot = turns[k]; break; } }
+        if (!lastBot) addMsg("bot", "I have no earlier answer to save. Try: make a pdf of 5 tips for exams.");
+        else { addMsg("bot", "Opening the last answer as a PDF. On the print screen, choose Save as PDF as the printer."); printTurns([lastBot], titleOf(lastBot.content)); }
+      }
+      return;
+    }
+    var mode = opts.mode || (cmd ? "pdf" : "");
+
     chips.hidden = true;
     stopSpeaking();
-    var userTurn = { role: "user", content: textValue, image: img || null };
+    var userTurn = { role: "user", content: textValue, image: img || null, doc: file || null };
     turns.push(userTurn);
-    addMsg("user", textValue, { image: img });
+    addMsg("user", textValue, { image: img, docName: file && file.name });
     clearPending();
+    clearPendingDoc();
     var m = addMsg("bot", "");
-    showThinking(m);
     ctl = new AbortController();
     setBusy(true);
+
+    var urls = !file ? findLinks(textValue) : [];
     var answer = "";
     var failed = false;
     try {
+      if (urls.length) {
+        showThinking(m, "Reading the link");
+        userTurn.doc = await readLinks(urls, ctl.signal);
+      }
+      showThinking(m, webOn ? "Searching the web" : "Thinking");
       var res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: ctl.signal,
-        body: JSON.stringify({ messages: apiMessages() })
+        body: JSON.stringify({ messages: apiMessages(), model: modelSel.value || undefined, web: webOn || undefined, mode: mode || undefined })
       });
       if (!res.ok) throw new Error((await res.text()) || "Something went wrong.");
       var reader = res.body.getReader();
@@ -475,7 +807,7 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
         var r = await reader.read();
         if (r.done) break;
         answer += decoder.decode(r.value, { stream: true });
-        m.t.textContent = answer;
+        setRich(m.t, answer);
         scrollDown();
       }
       if (!answer.trim()) throw new Error("I didn't get an answer. Try rephrasing your question.");
@@ -504,7 +836,15 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
       setBusy(false);
       scrollDown();
     }
-    if (!failed && voiceMode && answer.trim()) speak(answer);
+    if (!failed && mode === "pdf" && answer.trim()) {
+      var note = document.createElement("div");
+      note.className = "cap";
+      note.textContent = "Opening the PDF. On the print screen, choose Save as PDF as the printer.";
+      m.wrap.appendChild(note);
+      printTurns([turns[turns.length - 1]], titleOf(answer));
+    } else if (!failed && voiceMode && answer.trim()) {
+      speak(answer);
+    }
   }
 
   async function makeImage() {
@@ -592,14 +932,17 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
     d.textContent = new Date().toLocaleString();
     area.appendChild(h);
     area.appendChild(d);
+    var single = items.length === 1 && items[0] && items[0].role === "assistant";
     items.forEach(function (t) {
       if (!t) return;
       var box = document.createElement("div");
       box.className = "pm";
-      var w = document.createElement("div");
-      w.className = "pw";
-      w.textContent = t.role === "user" ? "You" : "ASKBOT";
-      box.appendChild(w);
+      if (!single) {
+        var w = document.createElement("div");
+        w.className = "pw";
+        w.textContent = t.role === "user" ? "You" : "ASKBOT";
+        box.appendChild(w);
+      }
       if (t.image) { var i1 = document.createElement("img"); i1.src = t.image; i1.alt = ""; box.appendChild(i1); }
       if (t.generated) { var i2 = document.createElement("img"); i2.src = t.generated; i2.alt = ""; box.appendChild(i2); }
       var p = document.createElement("div");
@@ -667,7 +1010,12 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
   function speak(textValue) {
     if (!synth || !textValue) return;
     synth.cancel();
-    var clean = textValue.replace(/\[[^\]]*\]/g, "").replace(/\s+/g, " ").trim();
+    var clean = textValue
+      .replace(/\n\s*Sources:[\s\S]*$/, "")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/\[[^\]]*\]/g, "")
+      .replace(/\s+/g, " ").trim();
+    if (!clean) return;
     var parts = clean.match(/[^.!?।]+[.!?।]*/g) || [clean];
     var chunks = [], cur = "";
     parts.forEach(function (p) {
@@ -691,6 +1039,103 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
   }
   if (synth && synth.getVoices) { synth.getVoices(); }
 
+  // ---------- Christmas theme ----------
+  var snowTimer = null, flakes = [], snowCanvas = $("snow");
+  function xmasWanted() {
+    var p = getPrefs();
+    if (typeof p.xmas === "boolean") return p.xmas;
+    var d = new Date();
+    return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 2);
+  }
+  function stopSnow() {
+    if (snowTimer) { cancelAnimationFrame(snowTimer); snowTimer = null; }
+    snowCanvas.hidden = true;
+  }
+  function startSnow() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var ctx = snowCanvas.getContext("2d");
+    snowCanvas.hidden = false;
+    function size() { snowCanvas.width = window.innerWidth; snowCanvas.height = window.innerHeight; }
+    size();
+    window.addEventListener("resize", size);
+    flakes = [];
+    for (var i = 0; i < 45; i++) flakes.push({ x: Math.random() * snowCanvas.width, y: Math.random() * snowCanvas.height, r: 1 + Math.random() * 2.6, s: 0.4 + Math.random() * 1.1, d: Math.random() * Math.PI * 2 });
+    (function frame() {
+      ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.strokeStyle = "rgba(120,140,170,0.35)";
+      flakes.forEach(function (f) {
+        f.y += f.s;
+        f.d += 0.015;
+        f.x += Math.sin(f.d) * 0.5;
+        if (f.y > snowCanvas.height + 5) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+      snowTimer = requestAnimationFrame(frame);
+    })();
+  }
+  function applyXmas(on) {
+    if (on) document.documentElement.setAttribute("data-theme", "xmas");
+    else document.documentElement.removeAttribute("data-theme");
+    xmasBtn.setAttribute("aria-pressed", String(on));
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", on ? "#c8102e" : "#2a55f5");
+    stopSnow();
+    if (on) startSnow();
+  }
+  xmasBtn.addEventListener("click", function () {
+    var on = document.documentElement.getAttribute("data-theme") !== "xmas";
+    setPref("xmas", on);
+    applyXmas(on);
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.documentElement.getAttribute("data-theme") !== "xmas") return;
+    if (document.hidden) stopSnow(); else startSnow();
+  });
+
+  // ---------- About and Letter windows ----------
+  function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+  function closeDlg(d) { if (d.close) d.close(); else d.removeAttribute("open"); }
+
+  function fillAbout() {
+    var box = $("aboutBody");
+    box.textContent = "";
+    function p(txt, cls) { var e = document.createElement("p"); if (cls) e.className = cls; e.textContent = txt; box.appendChild(e); return e; }
+    p("ASKBOT is a friendly AI helper. It chats, studies pictures, documents and web links, writes letters, makes PDFs, talks and listens.");
+    if (owner) {
+      p("Owner: " + owner.name + " (" + owner.title + ")");
+      if (owner.about) p(owner.about);
+      if (owner.facts && owner.facts.length) {
+        var ul = document.createElement("ul");
+        owner.facts.forEach(function (f) { var li = document.createElement("li"); li.textContent = f; ul.appendChild(li); });
+        box.appendChild(ul);
+      }
+      p(owner.project, "small");
+    } else {
+      p("Vinious - a M.A.N.S TECH Project", "small");
+    }
+  }
+  aboutBtn.addEventListener("click", function () { fillAbout(); openDlg($("aboutDlg")); });
+  $("aboutClose").addEventListener("click", function () { closeDlg($("aboutDlg")); });
+
+  letterBtn.addEventListener("click", function () { openDlg($("letterDlg")); });
+  $("letterCancel").addEventListener("click", function () { closeDlg($("letterDlg")); });
+  $("letterForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var type = $("lType").value, to = $("lTo").value.trim(), from = $("lFrom").value.trim();
+    var details = $("lDetails").value.trim(), lang = $("lLang").value;
+    if (!details) { $("lDetails").focus(); return; }
+    var prompt = "Write a " + type.toLowerCase() + " in " + lang + "." +
+      (to ? " To: " + to + "." : "") +
+      (from ? " From: " + from + "." : "") +
+      " Details: " + details;
+    closeDlg($("letterDlg"));
+    ask(prompt, { mode: "letter" });
+  });
+
   // ---------- controls ----------
   voiceBtn.addEventListener("click", function () {
     voiceMode = !voiceMode;
@@ -700,13 +1145,20 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
     if (voiceMode && SR) startListening();
     if (!voiceMode) { stopSpeaking(); stopListening(); }
   });
+  webBtn.addEventListener("click", function () {
+    webOn = !webOn;
+    webBtn.setAttribute("aria-pressed", String(webOn));
+    webBtn.textContent = "Web search: " + (webOn ? "on" : "off");
+    setPref("web", webOn);
+  });
   langSel.addEventListener("change", function () { setPref("lang", langSel.value); });
+  modelSel.addEventListener("change", function () { setPref("model", modelSel.value); });
   makeImgBtn.addEventListener("click", makeImage);
 
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var t = input.value;
-    if (!t.trim() && !pendingImage) return;
+    if (!t.trim() && !pendingImage && !pendingFile) return;
     input.value = "";
     autosize();
     ask(t);
@@ -748,7 +1200,31 @@ select { font: inherit; font-size: 13px; color: var(--ink-soft); background: var
   // ---------- start ----------
   var prefs = getPrefs();
   if (prefs.lang) langSel.value = prefs.lang;
-  fetch("/api/config").then(function (r) { return r.json(); }).then(function (c) { imagesOn = Boolean(c && c.images); }).catch(function () {});
+  applyXmas(xmasWanted());
+  modelSel.innerHTML = '<option value="">Default model</option>';
+  fetch("/api/config").then(function (r) { return r.json(); }).then(function (c) {
+    imagesOn = Boolean(c && c.images);
+    owner = c && c.owner || null;
+    if (c && Array.isArray(c.models) && c.models.length) {
+      modelSel.textContent = "";
+      c.models.forEach(function (mo) {
+        var o = document.createElement("option");
+        o.value = mo.id;
+        o.textContent = mo.label;
+        modelSel.appendChild(o);
+      });
+      var want = prefs.model && c.models.some(function (mo) { return mo.id === prefs.model; }) ? prefs.model : c.defaultModel;
+      modelSel.value = want;
+      if (modelSel.value !== want && modelSel.options.length) modelSel.selectedIndex = 0;
+    }
+    webAvailable = Boolean(c && c.web);
+    webBtn.hidden = !webAvailable;
+    if (webAvailable && prefs.web) {
+      webOn = true;
+      webBtn.setAttribute("aria-pressed", "true");
+      webBtn.textContent = "Web search: on";
+    }
+  }).catch(function () {});
   turns = load();
   render();
 })();
